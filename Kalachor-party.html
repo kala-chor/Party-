@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ANNEXIAN'S WELCOME PARTY...!</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Animations & Gallery CSS -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.1/css/lightgallery.min.css" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <!-- Combined Custom CSS -->
+  <style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #F0F8FF; /* Alice Blue */
+        color: #2c3e50; /* Dark Navy/Slate */
+    }
+    .font-anime {
+        font-family: 'Mochiy Pop One', sans-serif;
+    }
+    .text-sakura {
+        color: #FFB7C5; /* Cherry Blossom Pink */
+    }
+    .bg-navy {
+        background-color: #2c3e50;
+    }
+    /* Style for the falling petals canvas */
+    #sakura-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 5;
+        pointer-events: none;
+    }
+    /* For hiding the scrollbar */
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+    }
+    .scrollbar-hide {
+        -ms-overflow-style: none;  /* IE and Edge */
+        scrollbar-width: none;  /* Firefox */
+    }
+  </style>
+
+  <meta property="og:image" content="https://placehold.co/1200x630/87CEEB/FFFFFF?text=A+Surprise+For+[Name]">
+</head>
+<body>
+<!-- Gate + Music + Touch Zoom Guard -->
+<style>
+  * { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  html, body { touch-action: manipulation; }
+  #royal-entrance {
+    position: fixed; inset: 0; z-index: 99999;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .royal-door {
+    position: absolute; top: 0; width: 50%; height: 100%;
+    background: linear-gradient(180deg, #2d0914 0%, #17040a 60%, #0c0205 100%);
+    transition: transform 1.15s cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  .royal-door-left { left: 0; border-right: 3px solid rgba(245, 200, 110, 0.65); }
+  .royal-door-right { right: 0; border-left: 3px solid rgba(245, 200, 110, 0.65); }
+  .royal-arch-frame {
+    position: relative; z-index: 2; width: 340px; max-width: 88%; padding: 20px;
+    border-radius: 190px 190px 22px 22px;
+    background: linear-gradient(180deg, rgba(38, 8, 17, 0.95), rgba(16, 4, 8, 0.98));
+    border: 2px solid rgba(245, 200, 110, 0.75); text-align: center;
+    transition: transform 0.5s ease, opacity 0.4s ease;
+  }
+  .royal-arch-frame img {
+    width: 100%; height: 200px; object-fit: cover;
+    border-radius: 165px 165px 16px 16px;
+  }
+  .royal-start-btn {
+    margin-top: 16px; padding: 10px 28px; border: 0; border-radius: 999px;
+    background: linear-gradient(135deg, #f6d37b, #d49b35); color: #1f060d;
+    font-weight: 600; font-size: 1rem; cursor: pointer;
+  }
+  #royal-entrance.open .royal-door-left { transform: translateX(-100%); }
+  #royal-entrance.open .royal-door-right { transform: translateX(100%); }
+  #royal-entrance.open .royal-arch-frame { opacity: 0; transform: scale(0.92); pointer-events: none; }
+  #royal-entrance.hidden-done { display: none !important; }
+</style>
+
+<div id="royal-entrance">
+  <div class="royal-door royal-door-left"></div>
+  <div class="royal-door royal-door-right"></div>
+  <div class="royal-arch-frame">
+    <img src="Annex.jpg" alt="Gate Preview">
+    <button type="button" id="royalStartBtn" class="royal-start-btn">Let's Start</button>
+  </div>
+</div>
+
+<!-- یہاں اپنا ڈائریکٹ MP3 لنک یا لوکل فائل کا نام (مثلاً song.mp3) رکھیں -->
+<audio id="bg-song" src= "The night (3).mp3" preload="auto"></audio>
+
+<script>
+  document.body.style.overflow = 'hidden';
+
+  var lastTouchEnd = 0;
+  document.addEventListener('touchend', function(e) {
+    var now = Date.now();
+    if (now - lastTouchEnd <= 300) e.preventDefault();
+    lastTouchEnd = now;
+  }, { passive: false });
+
+  var startBtn = document.getElementById('royalStartBtn');
+  var gate = document.getElementById('royal-entrance');
+  var audio = document.getElementById('bg-song');
+
+  if (startBtn) {
+    startBtn.addEventListener('click', function() {
+      if (audio) {
+        audio.volume = 0.8;
+        audio.currentTime = 0;
+        var playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(function(err) {
+            console.error('Audio playback failed:', err);
+            alert('گانا پلے نہیں ہو سکا۔ غالباً آڈیو لنک براہِ راست پلے ہونے سے بلاک ہے یا فائل کا راستہ غلط ہے۔');
+          });
+        }
+      }
+
+      if (gate) {
+        gate.classList.add('open');
+        setTimeout(function() {
+          gate.classList.add('hidden-done');
+          document.body.style.overflow = 'auto';
+        }, 1100);
+      }
+    });
+  }
+</script>
+
+<!-- Canvas for the falling cherry blossoms -->
+<canvas id="sakura-canvas"></canvas>
+
+<!-- Section 1: Hero Welcome -->
+<header class="h-screen relative flex items-center justify-center text-white overflow-hidden">
+  <video autoplay loop muted playsinline class="absolute top-0 left-0 w-full h-full object-cover z-[-1]">
+    <source src= "Are U ready stars.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+  </video>
+
+  <div class="absolute inset-0 bg-black bg-opacity-40"></div>
+
+  <div class="text-center z-10 p-4" data-aos="fade-in" data-aos-duration="1500">
+    <h1 class="text-5xl md:text-7xl font-anime drop-shadow-lg">ANNEXIAN'S WELCOME PARTY</h1>
+    <p class="mt-4 text-xl font-semibold">Celebrating the party on kinara...</p>
+    <div id="countdown" class="mt-6 text-2xl font-semibold tracking-widest leading-relaxed"></div>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main class="container mx-auto p-6 md:p-12">
+
+  <!-- Section 2: A Letter For You -->
+  <section class="my-16 md:my-24 max-w-3xl mx-auto text-center" data-aos="fade-up">
+    <h2 class="text-4xl md:text-5xl font-anime text-sakura mb-8 drop-shadow-sm">A Special Message...</h2>
+    <div class="text-left text-lg leading-relaxed space-y-4 bg-white p-8 rounded-lg shadow-lg">
+      <p>Dear students,</p>
+      <p>Welcome to the Annex College Welcome Party at Kinara Hotel on 5 December! Stepping into a new chapter brings fresh hopes, big dreams, and moments that stay with us long after the day passes. Every classroom, every lesson, and every shared smile has brought us to this celebration where we honor how far we have come together </p>
+      <p>Through every laugh, every challenge, and every moment of support along the way, true bonds are formed that make this journey unforgettable. May this gathering fill your days with joy, confidence, and lasting memories alongside the teachers and friends who stood beside you. </p>
+      <p class="text-right mt-8">
+        Shukriya...<br>
+      </p>
+    </div>
+  </section>
+
+  <!-- Section 3: The Timeline -->
+  <section class="my-16 md:my-24">
+    <h2 class="text-4xl md:text-5xl font-anime text-center mb-12" data-aos="fade-up">Your Story Arc</h2>
+    <div class="space-y-16">
+      <!-- Timeline Item 1 -->
+      <div class="flex flex-col md:flex-row items-center gap-8" data-aos="fade-right">
+        <img src="Classroom.jpg" alt="Add photo 1" class="w-full md:w-1/2 rounded-lg shadow-xl border-4 border-white">
+        <div class="text-center md:text-left">
+          <h3 class="text-2xl font-anime text-sakura">Classrooms</h3>
+          <p class="mt-2 text-lg">Where late notes, quick whispers, shared benches, and everyday lessons turned simple days into lasting memories.</p>
+          <br>
+        </div>
+      </div>
+      <!-- Timeline Item 2 -->
+      <div class="flex flex-col md:flex-row-reverse items-center gap-8" data-aos="fade-left">
+        <img src="Teacher.jpg" alt="Add photo 2" class="w-full md:w-1/2 rounded-lg shadow-xl border-4 border-white">
+        <div class="text-center md:text-right">
+          <h3 class="text-2xl font-anime text-sakura">Teachers</h3>
+          <p class="mt-2 text-lg">Guides who corrected our mistakes, encouraged our potential, and shaped our discipline with patience and care.</p>
+          <br>
+        </div>
+      </div>
+      <!-- Timeline Item 3 -->
+      <div class="flex flex-col md:flex-row items-center gap-8" data-aos="fade-right">
+        <img src= "Memories.jpg" alt="Add photo 3" class="w-full md:w-1/2 rounded-lg shadow-xl border-4 border-white">
+        <div class="text-center md:text-left">
+          <h3 class="text-2xl font-anime text-sakura">Memories</h3>
+          <p class="mt-2 text-lg">Candid smiles, sudden laughter, and little moments that stay bright whenever we look back.</p>
+          <br>
+        </div>
+      </div>
+      <!-- Timeline Item 4 -->
+      <div class="flex flex-col md:flex-row-reverse items-center gap-8" data-aos="fade-left">
+        <img src="Friendships.jpg" alt="Add photo 4" class="w-full md:w-1/2 rounded-lg shadow-xl border-4 border-white">
+        <div class="text-center md:text-right">
+          <h3 class="text-2xl font-anime text-sakura">Friendships</h3>
+          <p class="mt-2 text-lg">The companions who stood by us through ups and downs and made every step of the way lighter and warmer.</p>
+          <br>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Hall of Fame -->
+  <section class="my-16 md:my-24">
+    <h2 class="text-4xl md:text-5xl font-anime text-center mb-12" data-aos="fade-up">Hall of Fame</h2>
+    <div class="relative">
+      <!-- Scroll Buttons -->
+      <button id="scroll-left-btn" class="absolute left-0 top-1/2 -translate-y-1/2 z-20 bg-white/80 hover:bg-white rounded-full p-2 shadow-md transition-opacity opacity-0 md:opacity-100">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-sakura" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+      </button>
+      <button id="scroll-right-btn" class="absolute right-0 top-1/2 -translate-y-1/2 z-20 bg-white/80 hover:bg-white rounded-full p-2 shadow-md transition-opacity opacity-0 md:opacity-100">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-sakura" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+      </button>
+
+      <!-- Scrollable Container -->
+      <div id="hall-of-fame-scroller" class="flex overflow-x-auto scroll-smooth snap-x snap-mandatory scrollbar-hide p-4 -mx-4">
+        <div class="flex snap-x snap-mandatory gap-8">
+          <!-- Card 1 -->
+          <div class="snap-center flex-shrink-0 w-10/12 sm:w-1/2 md:w-1/3 lg:w-1/4" data-aos="fade-up" data-aos-delay="100">
+            <div class="bg-white p-6 rounded-lg shadow-lg text-center h-full">
+              <img src="Telawat.jpg" alt="Photo 1" class="w-full h-80 object-cover rounded-md mb-4"> 
+              <h3 class="text-2xl font-anime text-sakura">تلاوتِ قرآنِ مجید</h3>
+              <p class="mt-2">"Opening the gathering with peace, blessings, and remembrance."</p>
+            </div>
+          </div>
+          <!-- Card 2 -->
+          <div class="snap-center flex-shrink-0 w-10/12 sm:w-1/2 md:w-1/3 lg:w-1/4" data-aos="fade-up" data-aos-delay="200">
+            <div class="bg-white p-6 rounded-lg shadow-lg text-center h-full">
+              <img src="Natt.jpg" alt="Photo 2" class="w-full h-80 object-cover rounded-md mb-4">
+              <h3 class="text-2xl font-anime text-sakura"> نعتِ رسولِ مقبول ﷺ</h3>
+              <p class="mt-2">"Hearts lifted in devotion and respect."</p>
+            </div>
+          </div>
+          <!-- Card 3 -->
+          <div class="snap-center flex-shrink-0 w-10/12 sm:w-1/2 md:w-1/3 lg:w-1/4" data-aos="fade-up" data-aos-delay="300">
+            <div class="bg-white p-6 rounded-lg shadow-lg text-center h-full">
+              <img src="Speech.jpg" alt="Photo 3" class="w-full h-80 object-cover rounded-md mb-4">
+              <h3 class="text-2xl font-anime text-sakura">تقریر / اسپیچ</h3>
+              <p class="mt-2">"Words of warmth, welcome, and inspiration."</p>
+            </div>
+          </div>
+          <!-- Card 4 -->
+          <div class="snap-center flex-shrink-0 w-10/12 sm:w-1/2 md:w-1/3 lg:w-1/4" data-aos="fade-up" data-aos-delay="400">
+            <div class="bg-white p-6 rounded-lg shadow-lg text-center h-full">
+              <img scr="Funny drama.jpg" alt="Photo 4" class="w-full h-80 object-cover rounded-md mb-4">
+              <h3 class="text-2xl font-anime text-sakura"> فنی ڈرامہ</h3>
+              <p class="mt-2">"Lively performances full of humor and stage energy."</p>
+            </div>
+          </div>
+          <!-- Card 5 -->
+          <div class="snap-center flex-shrink-0 w-10/12 sm:w-1/2 md:w-1/3 lg:w-1/4" data-aos="fade-up" data-aos-delay="500">
+            <div class="bg-white p-6 rounded-lg shadow-lg text-center h-full">
+              <img src="Funny poem.jpg" alt="Photo 5" class="w-full h-80 object-cover rounded-md mb-4">
+              <h3 class="text-2xl font-anime text-sakura"> فنی نظم</h3>
+              <p class="mt-2">"Clever verses and playful lines that bring smiles."</p>
+            </div>
+          </div>
+          <!-- Card 6 -->
+          <div class="snap-center flex-shrink-0 w-10/12 sm:w-1/2 md:w-1/3 lg:w-1/4" data-aos="fade-up" data-aos-delay="600">
+            <div class="bg-white p-6 rounded-lg shadow-lg text-center h-full">
+              <img src="Qwali.jpg" alt="Photo 6" class="w-full h-80 object-cover rounded-md mb-4">
+              <h3 class="text-2xl font-anime text-sakura">قوالی </h3>
+              <p class="mt-2">Melodies and Qwali that fill the evening with energy and joy.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: The Gallery 
+  <section class="my-16 md:my-24"
+    <h2 class="text-4xl md:text-5xl font-anime text-center mb-12" data-aos="fade-up">The O.V.A. Collection</h2>
+    <p class="text-center text-lg -mt-8 mb-12">(Our Very-own Adventures)</p>
+    <div id="lightgallery" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <a href="img/1.png" data-aos="zoom-in" class="block w-full h-48 md:h-64">
+        <img src="" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 1">
+      </a>
+      <a href="img/2.png" data-aos="zoom-in" data-aos-delay="100" class="block w-full h-48 md:h-64">
+        <img src="" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 2">
+      </a>
+      <a href="img/3.png" data-aos="zoom-in" data-aos-delay="200" class="block w-full h-48 md:h-64">
+        <img src="" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 3">
+      </a>
+      <a href="img/4.png" data-aos="zoom-in" data-aos-delay="300" class="block w-full h-48 md:h-64">
+        <img src="" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 4">
+  </a>
+        <!-- Second Row 
+      <a href="img/5.png" data-aos="zoom-in" data-aos-delay="400" class="block w-full h-48 md:h-64">
+        <img src="" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 5">
+      </a>
+      <a href="img/6.png" data-aos="zoom-in" data-aos-delay="500" class="block w-full h-48 md:h-64">
+        <img src="" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 6">
+      </a>
+      <a href="img/7.png" data-aos="zoom-in" data-aos-delay="600" class="block w-full h-48 md:h-64">
+        <img src="" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 7">
+      </a>
+      <a href="img/8.png" data-aos="zoom-in" data-aos-delay="700" class="block w-full h-48 md:h-64">
+        <img src="" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 8">
+      </a>
+      <!-- Third Row 
+      <a href="img/9.png" data-aos="zoom-in" data-aos-delay="800" class="block w-full h-48 md:h-64">
+        <img src="" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 9">
+      </a>
+      <a href="img/10.png" data-aos="zoom-in" data-aos-delay="900" class="block w-full h-48 md:h-64">
+        <img src="" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 10">
+      </a>
+      <a href="img/11.png" data-aos="zoom-in" data-aos-delay="1000" class="block w-full h-48 md:h-64">
+        <img src="" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 11">
+      </a>
+      <a href="img/12.png" data-aos="zoom-in" data-aos-delay="1100" class="block w-full h-48 md:h-64">
+        <img src="" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 12">
+      </a>
+    </div>
+  </section>
+
+  <!-- Section 6: Finale -->
+  <section class="my-16 md:my-24 text-center" data-aos="fade-up">
+      <h2 class="text-4xl md:text-5xl font-anime mb-4">kalachor...</h2>
+      <div class="max-w-4xl mx-auto rounded-lg shadow-2xl overflow-hidden bg-navy p-8 text-white">
+          <p class="text-xl">Best of luck...</p>
+      </div>
+  </section>
+  
+  <!-- Annex College to Kinara Hotel Graphical Route Box -->
+<style>
+  .anx-route-wrapper {
+    max-width: 820px;
+    margin: 50px auto;
+    padding: 0 16px;
+    font-family: 'Poppins', sans-serif;
+  }
+  .anx-route-box {
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px;
+    padding: 26px 22px;
+    background:
+      radial-gradient(circle at 18% 25%, rgba(255, 183, 197, 0.16), transparent 45%),
+      radial-gradient(circle at 82% 75%, rgba(246, 211, 123, 0.18), transparent 45%),
+      linear-gradient(135deg, #132030 0%, #1d314a 55%, #0f1824 100%);
+    border: 1.5px solid rgba(246, 211, 123, 0.35);
+    box-shadow: 0 18px 45px rgba(15, 24, 36, 0.35);
+    color: #ffffff;
+  }
+  .anx-route-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 26px 26px;
+    pointer-events: none;
+  }
+  .anx-route-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .anx-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    border-radius: 999px;
+    background: rgba(246, 211, 123, 0.16);
+    color: #f6d37b;
+    border: 1px solid rgba(246, 211, 123, 0.4);
+  }
+  .anx-title {
+    margin: 6px 0 2px;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #fff8e7;
+  }
+  .anx-sub {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #cbd5e1;
+  }
+  .anx-map-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f6d37b, #d49b35);
+    color: #1a0b04;
+    font-weight: 600;
+    font-size: 0.88rem;
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(212, 155, 53, 0.35);
+    transition: transform 0.2s ease;
+  }
+  .anx-map-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  /* Road & Car Stage (Strictly Clipped Inside Box) */
+  .anx-stage {
+    position: relative;
+    z-index: 2;
+    background: rgba(7, 13, 21, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 22px 18px 18px;
+    overflow: hidden;
+  }
+  .anx-points {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .anx-point {
+    max-width: 46%;
+  }
+  .anx-point-right {
+    text-align: right;
+  }
+  .anx-point-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #94a3b8;
+  }
+  .anx-point-name {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: #f8fafc;
+    margin-top: 2px;
+  }
+  .anx-point-right .anx-point-name {
+    color: #f6d37b;
+  }
+
+  .anx-road-track {
+    position: relative;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    margin: 6px 0;
+    overflow: hidden;
+  }
+  .anx-asphalt {
+    position: relative;
+    width: 100%;
+    height: 14px;
+    border-radius: 999px;
+    background: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+  .anx-dashes {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(246, 211, 123, 0.75) 0px,
+      rgba(246, 211, 123, 0.75) 14px,
+      transparent 14px,
+      transparent 28px
+    );
+    height: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .anx-progress {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    background: linear-gradient(90deg, rgba(255, 183, 197, 0.45), rgba(246, 211, 123, 0.65));
+    transition: width 3.2s cubic-bezier(0.25, 0.85, 0.35, 1);
+  }
+  .anx-route-box.drive-active .anx-progress {
+    width: 100%;
+  }
+
+  /* Moving Car */
+  .anx-car {
+    position: absolute;
+    left: 4px;
+    top: 50%;
+    transform: translateY(-54%);
+    width: 54px;
+    height: 28px;
+    z-index: 3;
+    transition: left 3.2s cubic-bezier(0.25, 0.85, 0.35, 1);
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65));
+  }
+  .anx-route-box.drive-active .anx-car {
+    left: calc(100% - 62px);
+  }
+
+  /* Destination Pin Glow */
+  .anx-pin-glow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(246, 211, 123, 0.2);
+    color: #f6d37b;
+    font-size: 12px;
+    margin-left: 4px;
+    vertical-align: middle;
+    transition: transform 0.4s ease, background 0.4s ease;
+  }
+  .anx-route-box.arrived .anx-pin-glow {
+    background: #f6d37b;
+    color: #132030;
+    transform: scale(1.2);
+    box-shadow: 0 0 16px rgba(246, 211, 123, 0.9);
+  }
+
+  .anx-route-bottom {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: #cbd5e1;
+  }
+  .anx-replay-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #f8fafc;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .anx-replay-btn:hover {
+    background: rgba(246, 211, 123, 0.2);
+  }
+</style>
+
+<div class="anx-route-wrapper">
+  <div id="anx-route-box" class="anx-route-box">
+    <div class="anx-route-grid"></div>
+
+    <div class="anx-route-top">
+      <div>
+        <span class="anx-badge">EVENT ROUTE &amp; VENUE</span>
+        <h3 class="anx-title">Kinara Hotel, Gujrat</h3>
+        <p class="anx-sub">GT Rd, N 5, Gujrat &bull; 5 December &bull; Good Luck &amp; Best of Luck</p>
+      </div>
+      <a
+        href="https://www.google.com/maps/search/?api=1&query=Kinara+Hotel+GT+Rd+Gujrat"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="anx-map-btn"
+      >
+        Open Location
+      </a>
+    </div>
+
+    <div class="anx-stage">
+      <div class="anx-points">
+        <div class="anx-point">
+          <div class="anx-point-label">Start Point</div>
+          <div class="anx-point-name">Annex College</div>
+        </div>
+        <div class="anx-point anx-point-right">
+          <div class="anx-point-label">Destination</div>
+          <div class="anx-point-name">
+            Kinara Hotel <span class="anx-pin-glow">&#9733;</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="anx-road-track">
+        <div class="anx-asphalt">
+          <div class="anx-progress"></div>
+          <div class="anx-dashes"></div>
+  </div>
+          <!-- Sleek Vector Car -->
+        <svg class="anx-car" viewBox="0 0 64 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Headlight Beam -->
+          <polygon points="54,15 64,11 64,21" fill="rgba(255,244,180,0.65)" />
+          <!-- Car Body -->
+          <path d="M8 20L13 10C14.5 7.5 17 6 20 6H37C40.5 6 43.2 7.8 45 10.5L52 14C55 15 57 17 57 19.5V22C57 23.1 56.1 24 55 24H9C7.9 24 7 23.1 7 22V21C7 20.5 7.4 20.2 8 20Z" fill="#F6D37B" />
+          <!-- Windows -->
+          <path d="M16.5 11L19.5 8H28V13H15.5L16.5 11Z" fill="#132030" />
+          <path d="M30 8H36.8C38.5 8 40 8.8 41 10.2L42.8 13H30V8Z" fill="#132030" />
+          <!-- Wheels -->
+          <circle cx="18" cy="24" r="4.5" fill="#0F172A" stroke="#E2E8F0" stroke-width="1.5" />
+          <circle cx="46" cy="24" r="4.5" fill="#0F172A" stroke="#E2E8F0" stroke-width="1.5" />
+        </svg>
+      </div>
+
+      <div class="anx-route-bottom">
+        <span id="anx-route-status">Ready to depart from Annex College...</span>
+        <button type="button" id="anx-replay-btn" class="anx-replay-btn">Replay Route</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var box = document.getElementById('anx-route-box');
+  var statusText = document.getElementById('anx-route-status');
+  var replayBtn = document.getElementById('anx-replay-btn');
+  if (!box) return;
+
+  var arriveTimer = null;
+
+  function startDrive() {
+    clearTimeout(arriveTimer);
+    box.classList.remove('drive-active', 'arrived');
+    if (statusText) statusText.textContent = 'Driving via GT Rd (N 5) to Kinara Hotel...';
+
+    void box.offsetWidth; // Force reflow for clean replay
+
+    requestAnimationFrame(function() {
+      box.classList.add('drive-active');
+    });
+
+    arriveTimer = setTimeout(function() {
+      box.classList.add('arrived');
+      if (statusText) statusText.textContent = 'Arrived at Kinara Hotel, Gujrat — Best of Luck!';
+    }, 3200);
+  }
+
+  if (replayBtn) {
+    replayBtn.addEventListener('click', startDrive);
+  }
+
+  if ('IntersectionObserver' in window) {
+    var hasStarted = false;
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting && !hasStarted) {
+          hasStarted = true;
+          startDrive();
+        }
+      });
+    }, { threshold: 0.35 });
+    observer.observe(box);
+  } else {
+    startDrive();
+  }
+})();
+</script>
+
+
+</main>
+
+<!-- Footer -->
+<footer class="bg-navy text-white p-8 text-center">
+  <p>Enjoy your day to the fullest.</p>
+  <p class="text-sm opacity-70 mt-2">Hope you liked it...</p>
+</footer>
+
+<!-- External Dependency Scripts -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.1/lightgallery.min.js"></script>
+
+<!-- Combined Custom JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // --- Live Countdown Timer (5 December, 10:00 AM) ---
+const targetDate = new Date('2026-12-05T10:00:00').getTime();
+const countdownElement = document.getElementById('countdown');
+
+function updateCountdown() {
+    const now = new Date().getTime();
+    const diff = targetDate - now;
+
+    if (diff <= 0) {
+        if (countdownElement) {
+            countdownElement.innerHTML = `0d <br> 0h 0m 0s`;
+        }
+        return;
+    }
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+    if (countdownElement) {
+        countdownElement.innerHTML = `${days}d <br> ${hours}h ${minutes}m ${seconds}s`;
+    }
+}
+
+const timerInterval = setInterval(updateCountdown, 1000);
+updateCountdown();
+
+
+
+
+    // --- Initialize AOS (Animate on Scroll) ---
+    AOS.init({
+        duration: 800,
+        once: true,
+    });
+
+    // --- Initialize LightGallery ---
+    const lgContainer = document.getElementById('lightgallery');
+    if (lgContainer) {
+        lightGallery(lgContainer, {
+            speed: 500,
+            download: false
+        });
+    }
+
+    // --- Hall of Fame Scroller ---
+    const scroller = document.getElementById('hall-of-fame-scroller');
+    const scrollLeftBtn = document.getElementById('scroll-left-btn');
+    const scrollRightBtn = document.getElementById('scroll-right-btn');
+    if (scroller && scrollLeftBtn && scrollRightBtn) {
+        const card = scroller.querySelector('.snap-center');
+        if (card) {
+            const cardWidth = card.offsetWidth + parseInt(getComputedStyle(card.parentElement).gap);
+
+            scrollRightBtn.addEventListener('click', () => {
+                scroller.scrollBy({ left: cardWidth, behavior: 'smooth' });
+            });
+            scrollLeftBtn.addEventListener('click', () => {
+                scroller.scrollBy({ left: -cardWidth, behavior: 'smooth' });
+            });
+        }
+    }
+
+    // --- Sakura Petal Animation ---
+    const canvas = document.getElementById('sakura-canvas');
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        let petals = [];
+        const numPetals = 50;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function Petal() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height * 2 - canvas.height;
+            this.w = 25 + Math.random() * 15;
+            this.h = 20 + Math.random() * 10;
+            this.opacity = this.w / 40;
+            this.flip = Math.random();
+            this.xSpeed = 1.5 + Math.random() * 2;
+            this.ySpeed = 1 + Math.random() * 1;
+            this.flipSpeed = Math.random() * 0.03;
+        }
+
+        Petal.prototype.draw = function() {
+            if (this.y > canvas.height || this.x > canvas.width) {
+                this.x = -this.w;
+                this.y = Math.random() * canvas.height * 2 - canvas.height;
+                this.xSpeed = 1.5 + Math.random() * 2;
+                this.ySpeed = 1 + Math.random() * 1;
+                this.flip = Math.random();
+            }
+            ctx.globalAlpha = this.opacity;
+            ctx.beginPath();
+            ctx.moveTo(this.x, this.y);
+            ctx.bezierCurveTo(this.x + this.w / 2, this.y - this.h / 2, this.x + this.w, this.y, this.x + this.w / 2, this.y + this.h / 2);
+            ctx.bezierCurveTo(this.x, this.y + this.h, this.x - this.w / 2, this.y, this.x, this.y);
+            ctx.closePath();
+            ctx.fillStyle = '#FFB7C5';
+            ctx.fill();
+        }
+
+        Petal.prototype.update = function() {
+            this.x += this.xSpeed;
+            this.y += this.ySpeed;
+            this.flip += this.flipSpeed;
+            this.draw();
+        }
+
+        function createPetals() {
+            petals = [];
+            for (let i = 0; i < numPetals; i++) {
+                petals.push(new Petal());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            petals.forEach(petal => {
+                petal.update();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        createPetals();
+        animate();
+    }
+});
+</script>
+
+</body>
+  </html>
+    
